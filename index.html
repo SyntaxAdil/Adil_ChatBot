@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Adil ChatBot || Abdur Rahman Adil</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0;
+        min-height: 100vh;
+        padding: 10px;
+        box-sizing: border-box;
+      }
+
+      .root {
+        max-width: 400px;
+        width: 100%;
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        padding: 20px;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+      }
+
+      h1 {
+        text-align: center;
+        color: #007bff;
+        margin-bottom: 20px;
+        font-size: 2rem;
+        text-decoration: underline;
+      }
+
+      input[type="text"] {
+        width: calc(100% - 200px);
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        outline: none;
+        font-size: 16px;
+        box-sizing: border-box;
+      }
+
+      input[type="text"]:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+      }
+
+      button {
+        padding: 10px 15px;
+        margin-left: 10px;
+        border: none;
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      button:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+      }
+
+      button:hover:not(:disabled) {
+        background-color: #0056b3;
+      }
+
+      .chat-message {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .chat-message img {
+        border-radius: 50%;
+      }
+
+      .chat-message .message-text {
+        background-color: #f1f0f0;
+        padding: 10px 15px;
+        border-radius: 15px;
+        max-width: 70%;
+        word-wrap: break-word;
+      }
+
+      .chat-message.user .message-text {
+        background-color: #007bff;
+        color: white;
+        margin-left: auto;
+      }
+
+      .chat-message.robot .message-text {
+        background-color: #e9ecef;
+        color: #333;
+      }
+
+      .chat {
+        height: 350px;
+        max-height: 350px;
+        overflow-y: scroll;
+        padding: 10px;
+        margin-bottom: 20px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      .chat::-webkit-scrollbar {
+        display: none;
+      }
+
+      .input-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .input-wrapper input[type="text"] {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .input-wrapper button {
+        flex: 0 0 auto;
+      }
+
+      @media screen and (max-width: 480px) {
+        .root {
+          padding: 15px;
+        }
+
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        input[type="text"] {
+          font-size: 14px;
+        }
+
+        button {
+          padding: 8px 12px;
+          font-size: 14px;
+        }
+
+        .chat {
+          height: 250px;
+          max-height: 250px;
+        }
+
+        .chat-message .message-text {
+          max-width: 80%;
+          font-size: 14px;
+          padding: 8px 12px;
+        }
+      }
+
+      @media screen and (min-width: 481px) and (max-width: 768px) {
+        .root {
+          max-width: 90%;
+        }
+
+        .chat {
+          height: 300px;
+          max-height: 300px;
+        }
+
+        .chat-message .message-text {
+          max-width: 75%;
+          font-size: 15px;
+          padding: 9px 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="root"></div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+    <script src="chatbot.js"></script>
+
+    <script type="text/babel">
+      const root = ReactDOM.createRoot(document.querySelector(".root"));
+
+      const ChatHeading = () => {
+        return <h1>Adil ChatBot</h1>;
+      };
+
+      const ChatInput = ({
+        chatMessages,
+        setChatMessages,
+        isLoading,
+        setIsLoading,
+      }) => {
+        const [inputText, setInputText] = React.useState("");
+
+        function setKeyEvent(e) {
+          if (isLoading) return;
+          if (e.key === "Enter") {
+            sendMessage();
+          } else if (e.key === "Escape") {
+            setInputText("");
+          }
+        }
+
+        function saveInputValue(e) {
+          setInputText(e.target.value);
+        }
+
+        async function sendMessage() {
+          if (!inputText.trim()) return;
+
+          const newChatMessage = [
+            ...chatMessages,
+            { message: inputText, sender: "user", id: crypto.randomUUID() },
+          ];
+
+          setInputText("");
+
+          setChatMessages([
+            ...newChatMessage,
+            { message: "isLoading", sender: "robot", id: crypto.randomUUID() },
+          ]);
+
+          setIsLoading(true);
+
+          const response = await Chatbot.getResponseAsync(inputText);
+
+          setChatMessages([
+            ...newChatMessage,
+            { message: response, sender: "robot", id: crypto.randomUUID() },
+          ]);
+
+          setIsLoading(false);
+        }
+
+        return (
+          <div className="input-wrapper">
+            <input
+              type="text"
+              placeholder="Type your curiosity"
+              onChange={saveInputValue}
+              onKeyDown={setKeyEvent}
+              value={inputText}
+            />
+            <button onClick={sendMessage} disabled={isLoading}>
+              {isLoading ? "typing..." : "Send"}
+            </button>
+          </div>
+        );
+      };
+
+      const ChatMessageStructure = ({ message, sender }) => {
+        return (
+          <div className={`chat-message ${sender}`}>
+            {sender === "robot" && <img src="imges/robot.png" width={40} />}
+            <div className="message-text">
+              {message === "isLoading" ? (
+                <img src="imges/loading.gif" width={30} />
+              ) : (
+                message
+              )}
+            </div>
+            {sender === "user" && <img src="imges/user.png" width={40} />}
+          </div>
+        );
+      };
+
+      const ChatMessage = ({ chatMessages }) => {
+        const chatMessageContainer = React.useRef(null);
+
+        React.useEffect(() => {
+          const containerEl = chatMessageContainer.current;
+          if (containerEl) {
+            containerEl.scrollTop = containerEl.scrollHeight;
+          }
+        }, [chatMessages]);
+
+        return (
+          <div className="chat" ref={chatMessageContainer}>
+            {chatMessages.map((chat) => (
+              <ChatMessageStructure
+                message={chat.message}
+                sender={chat.sender}
+                key={chat.id}
+              />
+            ))}
+          </div>
+        );
+      };
+
+      function App() {
+        const [isLoading, setIsLoading] = React.useState(false);
+        const [chatMessages, setChatMessages] = React.useState([]);
+
+        return (
+          <>
+            <ChatHeading />
+            <ChatMessage chatMessages={chatMessages} />
+            <ChatInput
+              chatMessages={chatMessages}
+              setChatMessages={setChatMessages}
+              isLoading={isLoading}
+              setIsLoading={setIsLoading}
+            />
+          </>
+        );
+      }
+
+      root.render(<App />);
+    </script>
+  </body>
+</html>
